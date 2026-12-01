@@ -17,6 +17,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       TRAINER_EMAIL: ${TRAINER_EMAIL:-trainer@example.com}
       TRAINER_PASSWORD: ${TRAINER_PASSWORD:-change-me}
+      AI_API_KEY: ${AI_API_KEY:-}
     volumes:
       - exercise_images:/app/app/static/exercise-images/custom
       - client_photos:/app/app/media/client-photos

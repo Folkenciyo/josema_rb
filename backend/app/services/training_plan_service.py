@@ -198,7 +198,7 @@ def _build_day_exercise(
     )
 
 
-def _build_day(db: Session, day_in: TrainingDayIn) -> TrainingDay:
+def build_day(db: Session, day_in: TrainingDayIn) -> TrainingDay:
     day = TrainingDay(
         day_of_week=day_in.day_of_week,
         order_index=day_in.order_index,
@@ -216,7 +216,7 @@ def set_week_days(
     db: Session, week_id: uuid.UUID, data: SetTrainingDaysRequest
 ) -> TrainingWeek:
     week = _get_week(db, week_id)
-    days = [_build_day(db, day_in) for day_in in data.days]
+    days = [build_day(db, day_in) for day_in in data.days]
     return training_plan_repository.replace_days(db, week, days)
 
 

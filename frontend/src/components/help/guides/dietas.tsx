@@ -51,6 +51,37 @@ export function Dietas() {
         </Steps>
       </Section>
 
+      <Section id="documento" title="Pasar una dieta que ya tienes en Word">
+        <P>
+          En la misma tarjeta, <Btn variant="secondary">Desde documento</Btn>{" "}
+          sube la dieta en Word (.docx) o en texto. La IA la lee y te enseña
+          cómo quedaría antes de guardar nada: cada comida con su hora, cada
+          alimento emparejado con uno de tu catálogo, y las opciones («arroz o
+          pasta») como alimentos alternativos.
+        </P>
+        <Bullets>
+          <li>
+            Si un alimento no está guardado, se crea con valores que{" "}
+            <strong>estima la IA</strong>. Si ya lo tienes con otro nombre,
+            elígelo en su fila; si no, repasa sus valores en{" "}
+            <Where href="/foods">Alimentos</Where>.
+          </li>
+          <li>
+            Una cantidad marcada para revisar es una que no se podía pasar a la
+            unidad del alimento («2 envases» de uno que va por gramos): pon la
+            buena antes de crear.
+          </li>
+          <li>
+            Al confirmar se crean las comidas, un menú con todas ellas y la
+            dieta en <Term>Borrador</Term> con ese menú los siete días.
+          </li>
+        </Bullets>
+        <Note>
+          La IA puede leer un documento por minuto. Si te pide esperar, vuelve a
+          intentarlo pasados los segundos que indica.
+        </Note>
+      </Section>
+
       <Section id="semaforo" title="El semáforo de objetivos">
         <P>
           Si has puesto objetivos, cada día compara lo que suma el menú asignado

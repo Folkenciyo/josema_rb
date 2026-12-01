@@ -43,6 +43,8 @@ import { PhotosSummaryCard } from "./photos-summary-card";
 import { PlanHistoryCard } from "./plan-history-card";
 import { TrainingCalendarCard } from "./training-calendar-card";
 import { WorkoutsCard } from "./workouts-card";
+import { ImportDietModal } from "./import-diet-modal";
+import { ImportRoutineModal } from "./import-routine-modal";
 import { UseRoutineModal } from "./use-routine-modal";
 import { ExerciseProgressionCard } from "./exercise-progression-card";
 
@@ -176,6 +178,8 @@ export function ClientDetailView({ clientId }: { clientId: string }) {
   const [isTrainingPlanOpen, setTrainingPlanOpen] = useState(false);
   const [isDietPlanOpen, setDietPlanOpen] = useState(false);
   const [isUseRoutineOpen, setUseRoutineOpen] = useState(false);
+  const [isImportRoutineOpen, setImportRoutineOpen] = useState(false);
+  const [isImportDietOpen, setImportDietOpen] = useState(false);
 
   const { data: client, isPending, error } = useClient(clientId);
   const updateClient = useUpdateClient(clientId);
@@ -328,6 +332,7 @@ Si solo quieres darle de baja, usa Desactivar.`,
             onCreate={() => setTrainingPlanOpen(true)}
             onReuse={() => setUseRoutineOpen(true)}
             reuseLabel="Usar una rutina"
+            onImport={() => setImportRoutineOpen(true)}
           />
           <PlanHistoryCard
             title="Planes de dieta"
@@ -335,6 +340,7 @@ Si solo quieres darle de baja, usa Desactivar.`,
             emptyDescription="Aquí aparecerá el historial de dietas de este cliente."
             buildHref={(planId) => `/clients/${clientId}/diet-plans/${planId}`}
             onCreate={() => setDietPlanOpen(true)}
+            onImport={() => setImportDietOpen(true)}
           />
           <TrainingCalendarCard clientId={clientId} />
           <WorkoutsCard clientId={clientId} />
@@ -374,6 +380,20 @@ Si solo quieres darle de baja, usa Desactivar.`,
         <UseRoutineModal
           clientId={clientId}
           onClose={() => setUseRoutineOpen(false)}
+        />
+      )}
+
+      {isImportRoutineOpen && (
+        <ImportRoutineModal
+          clientId={clientId}
+          onClose={() => setImportRoutineOpen(false)}
+        />
+      )}
+
+      {isImportDietOpen && (
+        <ImportDietModal
+          clientId={clientId}
+          onClose={() => setImportDietOpen(false)}
         />
       )}
 

@@ -8,6 +8,7 @@ import type {
   DietDayInput,
   DietPlanInput,
 } from "@/types/diet-plan";
+import type { DietImportDraft } from "@/types/diet-import";
 
 const DIET_PLANS_KEY = "diet-plans";
 
@@ -97,6 +98,29 @@ export function useAssignMenu(planId: string) {
       plansApi.assignMenuToWeek(weekId, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [DIET_PLANS_KEY, planId] });
+    },
+  });
+}
+
+/** Reading a document is slow and saves nothing: a mutation, not a query. */
+export function usePreviewDietImport(clientId: string) {
+  return useMutation({
+    mutationFn: (file: File) => plansApi.previewDietPlanImport(clientId, file),
+  });
+}
+
+export function useConfirmDietImport(clientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (draft: DietImportDraft) =>
+      plansApi.confirmDietPlanImport(clientId, draft),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["clients", clientId] });
+      // The foods, meals and menu it created belong to the catalog too.
+      for (const key of ["foods", "meal-templates", "menus"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 }

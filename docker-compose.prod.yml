@@ -40,6 +40,9 @@ services:
       TRAINER_EMAIL: ${TRAINER_EMAIL:?TRAINER_EMAIL is required}
       TRAINER_PASSWORD: ${TRAINER_PASSWORD:?TRAINER_PASSWORD is required}
       COOKIE_SECURE: "true"
+      # Optional: without it, reading routines and diets from documents says
+      # it is not configured and everything else works as before.
+      AI_API_KEY: ${AI_API_KEY:-}
     volumes:
       # Trainer-uploaded exercise photos must survive rebuilds; the imported library
       # is baked into the image instead.

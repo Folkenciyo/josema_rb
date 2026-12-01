@@ -185,6 +185,14 @@ export function Rutinas() {
             tarjeta de planes. Puedes partir de una plantilla o del plan de otro
             cliente.
           </li>
+          <li>
+            <strong>Pasar una rutina que tienes en Word</strong> — en la misma
+            cabecera, con <Btn variant="secondary">Desde documento</Btn>. La IA
+            la lee y te enseña cada día con sus ejercicios emparejados con tu
+            catálogo antes de guardar nada: cambia el que no sea, marca como
+            nuevo el que no tengas y rellena las repeticiones que falten. Los
+            ejercicios nuevos se crean sin foto.
+          </li>
         </Bullets>
         <Note>
           La copia siempre nace en <Term>Borrador</Term> y sin fechas: es un

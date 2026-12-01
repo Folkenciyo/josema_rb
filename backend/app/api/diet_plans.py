@@ -1,13 +1,15 @@
 import io
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import get_current_trainer
-from app.models import DietPlan
+from app.models import DietPlan, Trainer
+from app.schemas.diet_import import DietImportDraft
 from app.schemas.diet_plan import (
     AssignMenuRequest,
     DietPlanCreate,
@@ -21,7 +23,9 @@ from app.schemas.diet_plan import (
 )
 from app.services import (
     client_service,
+    diet_import_service,
     diet_plan_service,
+    document_text,
     docx_export,
     export_service,
     pdf_export,
@@ -48,6 +52,39 @@ def create_diet_plan(
 ) -> DietPlan:
     client = client_service.get_client(db, client_id)
     return diet_plan_service.create_plan(db, client, payload)
+
+
+@router.post(
+    "/api/clients/{client_id}/diet-plans/import/preview",
+    response_model=DietImportDraft,
+)
+async def preview_diet_plan_import(
+    client_id: uuid.UUID,
+    file: UploadFile = File(...),
+    trainer: Trainer = Depends(get_current_trainer),
+    db: Session = Depends(get_db),
+) -> DietImportDraft:
+    """Read a diet document with the AI. Nothing is saved yet."""
+    await run_in_threadpool(client_service.get_client, db, client_id)
+    text = await document_text.extract_text(file)
+    # The model call blocks for seconds; keep it off the event loop.
+    return await run_in_threadpool(diet_import_service.preview, db, trainer, text)
+
+
+@router.post(
+    "/api/clients/{client_id}/diet-plans/import",
+    response_model=DietPlanOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def confirm_diet_plan_import(
+    client_id: uuid.UUID,
+    payload: DietImportDraft,
+    trainer: Trainer = Depends(get_current_trainer),
+    db: Session = Depends(get_db),
+) -> DietPlan:
+    """Create the diet the trainer reviewed, with the foods and meals it lacked."""
+    client = client_service.get_client(db, client_id)
+    return diet_import_service.confirm(db, client, trainer, payload)
 
 
 @router.get("/api/diet-plans/{plan_id}", response_model=DietPlanDetailOut)
