@@ -7,6 +7,7 @@ import type {
   TrainingDayInput,
   TrainingPlanInput,
 } from "@/types/training-plan";
+import type { RoutineImportDraft } from "@/types/plan-import";
 
 const TEMPLATES_KEY = ["training-templates"] as const;
 
@@ -189,5 +190,27 @@ export function useSaveAsTemplate() {
       plansApi.saveTrainingPlanAsTemplate(planId, title),
     onSuccess: () =>
       void queryClient.invalidateQueries({ queryKey: TEMPLATES_KEY }),
+  });
+}
+
+/** Reading a document is slow and saves nothing: a mutation, not a query. */
+export function usePreviewRoutineImport(clientId: string) {
+  return useMutation({
+    mutationFn: (file: File) =>
+      plansApi.previewTrainingPlanImport(clientId, file),
+  });
+}
+
+export function useConfirmRoutineImport(clientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (draft: RoutineImportDraft) =>
+      plansApi.confirmTrainingPlanImport(clientId, draft),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["clients", clientId] });
+      // New exercises may have been created along with the routine.
+      void queryClient.invalidateQueries({ queryKey: ["exercises"] });
+    },
   });
 }

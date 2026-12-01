@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, ClipboardList, Plus } from "lucide-react";
+import { ChevronRight, ClipboardList, Plus, Sparkles } from "lucide-react";
 
 import { Card, CardHeader } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -20,6 +20,8 @@ interface PlanHistoryCardProps {
   /** Starting from something that already exists, next to starting from zero. */
   onReuse?: () => void;
   reuseLabel?: string;
+  /** Reading an existing document with the AI. */
+  onImport?: () => void;
 }
 
 export function PlanHistoryCard({
@@ -30,6 +32,7 @@ export function PlanHistoryCard({
   onCreate,
   onReuse,
   reuseLabel,
+  onImport,
 }: PlanHistoryCardProps) {
   // Plans in progress lead the list: they are the ones opened day to day.
   const sortedPlans = [
@@ -38,8 +41,14 @@ export function PlanHistoryCard({
   ];
 
   const createButton =
-    onCreate || onReuse ? (
-      <div className="flex gap-2">
+    onCreate || onReuse || onImport ? (
+      <div className="flex flex-wrap gap-2">
+        {onImport && (
+          <Button size="sm" variant="secondary" onClick={onImport}>
+            <Sparkles className="size-4" />
+            Desde documento
+          </Button>
+        )}
         {onReuse && (
           <Button size="sm" variant="secondary" onClick={onReuse}>
             <ClipboardList className="size-4" />

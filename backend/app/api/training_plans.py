@@ -1,13 +1,15 @@
 import io
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import get_current_trainer
 from app.models import Trainer, TrainingPlan, TrainingWeek
+from app.schemas.routine_import import RoutineImportDraft
 from app.schemas.training_plan import (
     CopyTrainingPlanRequest,
     DuplicateWeekRequest,
@@ -21,9 +23,11 @@ from app.schemas.training_plan import (
 )
 from app.services import (
     client_service,
+    document_text,
     docx_export,
     export_service,
     pdf_export,
+    routine_import_service,
     training_plan_service,
 )
 
@@ -72,6 +76,38 @@ def copy_training_plan_to_client(
     return training_plan_service.copy_plan(
         db, source_plan_id, client_id=client.id, title=payload.title
     )
+
+
+@router.post(
+    "/api/clients/{client_id}/training-plans/import/preview",
+    response_model=RoutineImportDraft,
+)
+async def preview_training_plan_import(
+    client_id: uuid.UUID,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+) -> RoutineImportDraft:
+    """Read a routine document with the AI. Nothing is saved yet."""
+    await run_in_threadpool(client_service.get_client, db, client_id)
+    text = await document_text.extract_text(file)
+    # The model call blocks for seconds; keep it off the event loop.
+    return await run_in_threadpool(routine_import_service.preview, db, text)
+
+
+@router.post(
+    "/api/clients/{client_id}/training-plans/import",
+    response_model=TrainingPlanOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def confirm_training_plan_import(
+    client_id: uuid.UUID,
+    payload: RoutineImportDraft,
+    trainer: Trainer = Depends(get_current_trainer),
+    db: Session = Depends(get_db),
+) -> TrainingPlan:
+    """Create the routine the trainer reviewed, with any exercise it was missing."""
+    client = client_service.get_client(db, client_id)
+    return routine_import_service.confirm(db, client, trainer, payload)
 
 
 @router.get("/api/training-templates", response_model=list[TrainingPlanOut])

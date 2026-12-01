@@ -105,7 +105,7 @@ def _build_item(
     return _build_manual_item(data, order_index)
 
 
-def _build_items(
+def build_items(
     db: Session, items: list[MealTemplateItemCreate]
 ) -> list[MealTemplateItem]:
     return [_build_item(db, item, index) for index, item in enumerate(items)]
@@ -168,7 +168,7 @@ def create_meal_template(
     meal_template = MealTemplate(
         trainer_id=trainer.id, name=data.name, notes=data.notes
     )
-    meal_template.items = _build_items(db, data.items)
+    meal_template.items = build_items(db, data.items)
     return meal_template_repository.create(db, meal_template)
 
 
@@ -180,7 +180,7 @@ def update_meal_template(
     if field_updates:
         meal_template_repository.update_fields(db, meal_template, field_updates)
     if data.items is not None:
-        new_items = _build_items(db, data.items)
+        new_items = build_items(db, data.items)
         meal_template_repository.replace_items(db, meal_template, new_items)
     return meal_template
 

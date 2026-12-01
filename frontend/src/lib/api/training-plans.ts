@@ -6,6 +6,7 @@ import type {
   TrainingPlanInput,
   TrainingWeek,
 } from "@/types/training-plan";
+import type { RoutineImportDraft } from "@/types/plan-import";
 
 export function listTrainingPlans(clientId: string): Promise<TrainingPlan[]> {
   return api.get<TrainingPlan[]>(`/clients/${clientId}/training-plans`);
@@ -105,4 +106,28 @@ export function saveTrainingPlanAsTemplate(
   return api.post<TrainingPlan>(`/training-plans/${planId}/save-as-template`, {
     title: title ?? null,
   });
+}
+
+/** The AI reads the document; nothing is saved until the draft comes back. */
+export function previewTrainingPlanImport(
+  clientId: string,
+  file: File,
+): Promise<RoutineImportDraft> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api.postForm<RoutineImportDraft>(
+    `/clients/${clientId}/training-plans/import/preview`,
+    formData,
+  );
+}
+
+/** Creates the reviewed routine, and any exercise it was missing. */
+export function confirmTrainingPlanImport(
+  clientId: string,
+  draft: RoutineImportDraft,
+): Promise<TrainingPlan> {
+  return api.post<TrainingPlan>(
+    `/clients/${clientId}/training-plans/import`,
+    draft,
+  );
 }

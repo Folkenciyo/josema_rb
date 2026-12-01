@@ -7,6 +7,7 @@ import type {
   DietPlanInput,
   DietWeek,
 } from "@/types/diet-plan";
+import type { DietImportDraft } from "@/types/diet-import";
 
 export function listDietPlans(clientId: string): Promise<DietPlan[]> {
   return api.get<DietPlan[]>(`/clients/${clientId}/diet-plans`);
@@ -67,4 +68,25 @@ export function assignMenuToWeek(
   input: AssignMenuInput,
 ): Promise<DietWeek> {
   return api.post<DietWeek>(`/diet-weeks/${weekId}/assign-menu`, input);
+}
+
+/** The AI reads the document; nothing is saved until the draft comes back. */
+export function previewDietPlanImport(
+  clientId: string,
+  file: File,
+): Promise<DietImportDraft> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api.postForm<DietImportDraft>(
+    `/clients/${clientId}/diet-plans/import/preview`,
+    formData,
+  );
+}
+
+/** Creates the reviewed diet with the foods, meals and menu it needs. */
+export function confirmDietPlanImport(
+  clientId: string,
+  draft: DietImportDraft,
+): Promise<DietPlan> {
+  return api.post<DietPlan>(`/clients/${clientId}/diet-plans/import`, draft);
 }
