@@ -1116,7 +1116,7 @@
   {
     "id": "Around_The_Worlds",
     "name_en": "Around The Worlds",
-    "name_es": "Vueltas al Mundo",
+    "name_es": "Vuelta al mundo",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "intermediate",
@@ -2026,7 +2026,7 @@
   {
     "id": "Barbell_Deadlift",
     "name_en": "Barbell Deadlift",
-    "name_es": "Peso Muerto con Barra",
+    "name_es": "Peso muerto",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "intermediate",
@@ -5008,7 +5008,7 @@
   {
     "id": "Cable_Crossover",
     "name_en": "Cable Crossover",
-    "name_es": "Cruce de Poleas (Cable Crossover)",
+    "name_es": "Cruces superior en polea",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "beginner",
@@ -19165,7 +19165,7 @@
   {
     "id": "Low_Cable_Crossover",
     "name_en": "Low Cable Crossover",
-    "name_es": "Cruce en Polea Baja",
+    "name_es": "Cruces inferior en polea",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "beginner",
@@ -26484,7 +26484,7 @@
   {
     "id": "Reverse_Grip_Bent-Over_Rows",
     "name_en": "Reverse Grip Bent-Over Rows",
-    "name_es": "Remo Inclinado con Agarre Inverso",
+    "name_es": "Remo inverso con barra",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "intermediate",
@@ -28993,7 +28993,7 @@
   {
     "id": "Seated_One-arm_Cable_Pulley_Rows",
     "name_en": "Seated One-arm Cable Pulley Rows",
-    "name_es": "Remo en Polea Sentado a un Brazo",
+    "name_es": "Remo horizontal a una mano",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "intermediate",
@@ -37346,7 +37346,7 @@
   {
     "id": "Underhand_Cable_Pulldowns",
     "name_en": "Underhand Cable Pulldowns",
-    "name_es": "Jalón en Polea con Agarre Supino",
+    "name_es": "Jalón polea alta inverso",
     "category_en": "strength",
     "category_es": "Fuerza",
     "level_en": "beginner",
