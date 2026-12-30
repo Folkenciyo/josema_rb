@@ -39,4 +39,6 @@ export interface RoutineImportDraft {
   notes: string | null;
   repeats: boolean;
   weeks: ImportedWeek[];
+  /** Lines of the document that did not make it into the draft. */
+  missing_lines?: string[];
 }

@@ -52,3 +52,5 @@ class RoutineImportDraft(BaseModel):
     notes: str | None = None
     repeats: bool = False
     weeks: list[ImportedWeek] = Field(min_length=1)
+    # Lines of the document that did not make it into the draft.
+    missing_lines: list[str] = []

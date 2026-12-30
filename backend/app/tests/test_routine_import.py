@@ -206,7 +206,46 @@ def test_weekdays_the_document_names_are_kept() -> None:
     assert [d.day_of_week for d in days] == ["tuesday", "saturday"]
 
 
+def test_a_day_with_only_an_instruction_is_kept() -> None:
+    raw = _routine([_exercise()], [], weekdays=["monday", "wednesday"])
+    raw["weeks"][0]["days"][1]["notes"] = "Cardio 1 hora"
+
+    days = routine_import_service.build_draft(raw, NameIndex([])).weeks[0].days
+
+    assert [d.day_of_week for d in days] == ["monday", "wednesday"]
+    assert days[1].exercises == []
+    assert "Cardio 1 hora" in days[1].notes
+
+
+def test_a_day_with_nothing_written_is_dropped() -> None:
+    raw = _routine([_exercise()], [], weekdays=["monday", "wednesday"])
+
+    days = routine_import_service.build_draft(raw, NameIndex([])).weeks[0].days
+
+    assert [d.day_of_week for d in days] == ["monday"]
+
+
 # --- endpoints -----------------------------------------------------------------
+
+
+def test_confirm_saves_a_day_that_only_has_a_note(
+    authenticated_client: TestClient, zeppelin: Exercise, fake_ai: dict
+) -> None:
+    raw = _routine([_exercise()], [], weekdays=["monday", "wednesday"])
+    raw["weeks"][0]["days"][1]["notes"] = "Cardio 1 hora"
+    fake_ai["answer"] = raw
+    client_id = _new_client(authenticated_client)
+    draft = _preview(authenticated_client, client_id, _docx("Cardio 1 hora")).json()
+
+    response = _confirm(authenticated_client, client_id, draft)
+
+    assert response.status_code == 201
+    plan = authenticated_client.get(
+        f"/api/training-plans/{response.json()['id']}"
+    ).json()
+    cardio = plan["weeks"][0]["days"][1]
+    assert cardio["exercises"] == []
+    assert "Cardio 1 hora" in cardio["notes"]
 
 
 def test_preview_matches_saved_exercises_and_flags_new_ones(
