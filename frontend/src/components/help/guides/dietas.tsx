@@ -52,10 +52,10 @@ export function Dietas() {
         </Steps>
       </Section>
 
-      <Section id="documento" title="Pasar una dieta que ya tienes en Word">
+      <Section id="documento" title="Pasar una dieta que ya tienes en un documento">
         <P>
           En la misma tarjeta, <Btn variant="secondary">Desde documento</Btn>{" "}
-          sube la dieta en Word (.docx) o en texto. La IA la lee y te enseña
+          sube la dieta en Word (.docx), PDF o texto. La IA la lee y te enseña
           cómo quedaría antes de guardar nada: cada comida con su hora, cada
           alimento emparejado con uno de tu catálogo, y las opciones («arroz o
           pasta») como alimentos alternativos.
