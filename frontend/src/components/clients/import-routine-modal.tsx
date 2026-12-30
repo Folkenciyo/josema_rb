@@ -112,6 +112,30 @@ function PreviewStep({
         )}
       </Field>
 
+      {draft.notes && (
+        <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-600">
+          <span className="font-medium text-slate-700">Notas del plan:</span>{" "}
+          {draft.notes}
+        </p>
+      )}
+
+      {draft.missing_lines && draft.missing_lines.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          <p className="font-medium">
+            La IA se ha saltado esto del documento. Añádelo en el editor después
+            de crear la rutina:
+          </p>
+          <ul className="list-disc pl-5">
+            {draft.missing_lines.map((line, index) => (
+              <li key={index}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {toCreate.length > 0 && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
           Se crearán {toCreate.length}{" "}

@@ -37,6 +37,7 @@ from app.schemas.training_plan import (
 )
 from app.services import ai_client, training_plan_service
 from app.services.name_matching import NameIndex, normalize
+from app.services.routine_import_check import unread_lines
 
 # A placeholder the preview shows as "to fill in", for a set the document gave
 # no reps for: better than inventing a number the trainer might not notice.
@@ -75,11 +76,36 @@ tiempo usa measurement "time" y duration_seconds.
 ["12","10","8","6"]), una por serie; si no, lista vacía.
 - rir: el RIR o repeticiones "en recámara" si lo indica; null si no.
 - failure: "last" si la última serie va al fallo, "all" si todas, "none" si no.
-- superset_group: el mismo número para los ejercicios que van en superserie o \
-biserie dentro de un día; null si va solo.
+- superset_group: null salvo que el documento una ejercicios con "+" o diga \
+superserie o biserie; líneas distintas nunca lo son. "Jalón abierto + Jalón \
+inverso" son DOS ejercicios con el mismo número; "abierto + cerrado" son \
+agarres de uno solo.
 - rest_seconds: descanso en segundos si aparece (también si es general).
-- notes: otras indicaciones del ejercicio (técnica, pausas, "por pierna").
-- title: un título corto para la rutina; notes del plan: indicaciones generales."""
+- notes: otras indicaciones del ejercicio (técnica, pausas, "por pierna"), y \
+siempre la variante escrita (agarre, posición de pies, "abierto + cerrado").
+- Un día sin ejercicios de fuerza (solo cardio, descanso…) es un día igual: \
+exercises vacía y en notes lo que dice. Las indicaciones de un día ("cardio al \
+final") van en las notes de ese día.
+- title: un título corto para la rutina.
+- notes del plan: copia TODO lo que no sea de un ejercicio ni de un día concreto \
+(calentamiento, cardio final, "alternar lumbar y abdominales"), aunque esté al \
+final del documento. No pierdas ninguna indicación.
+
+Jerga del entrenador para catalog_name:
+- "jaca" es la máquina hack: "Sentadilla hack en máquina".
+- "convergente" significa en máquina y no cambia el músculo: "Press de pecho en \
+máquina", "Press de hombros en máquina"; press "superior" (de pecho) es \
+inclinado: "Press de pecho inclinado en máquina".
+- "Gironda" es un remo: "Remo sentado en polea".
+- "bayesian" (o "byasian") es "Curl bayesian en polea".
+- "jalón abierto" es "Jalón al pecho con agarre ancho"; "jalón inverso" es \
+"Jalón agarre supino en polea"; "jalón neutro" es "Jalón al pecho en polea con \
+barra V".
+- "maneral", "cuerda" y "barra recta" en tríceps o bíceps son en polea: \
+"Extensión de tríceps en polea con cuerda", "Curl martillo en polea con cuerda".
+- "posterior en máquina" es "Aperturas inversas en máquina"; "prensa" es "Prensa \
+de piernas a 45°"; "martillo" es "Curl martillo con mancuernas".
+- No repitas en notes del día lo que ya pone label."""
 
 _NULLABLE_STRING = {"type": ["string", "null"]}
 _NULLABLE_INT = {"type": ["integer", "null"]}
@@ -264,7 +290,10 @@ def _assign_weekdays(raw_days: list[dict[str, Any]]) -> list[DayOfWeek]:
 def _imported_week(
     raw: dict[str, Any], number: int, index: NameIndex[Exercise]
 ) -> ImportedWeek:
-    raw_days = [day for day in raw.get("days") or [] if day.get("exercises")][:7]
+    # A cardio or rest day has no exercises, only what the trainer wrote for it.
+    raw_days = [
+        day for day in raw.get("days") or [] if day.get("exercises") or day.get("notes")
+    ][:7]
     weekdays = _assign_weekdays(raw_days) if raw_days else []
     days = []
     for raw_day, weekday in zip(raw_days, weekdays, strict=True):
@@ -274,7 +303,8 @@ def _imported_week(
                 day_of_week=weekday,
                 notes=" — ".join(n for n in notes if n) or None,
                 exercises=[
-                    _imported_exercise(ex, index) for ex in raw_day["exercises"]
+                    _imported_exercise(ex, index)
+                    for ex in raw_day.get("exercises") or []
                 ],
             )
         )
@@ -304,7 +334,9 @@ def preview(db: Session, text: str) -> RoutineImportDraft:
         schema_name="routine",
         schema=ROUTINE_SCHEMA,
     )
-    return build_draft(raw, _exercise_index(db))
+    draft = build_draft(raw, _exercise_index(db))
+    missing = unread_lines(text, draft.weeks, draft.notes)
+    return draft.model_copy(update={"missing_lines": missing})
 
 
 def _resolve_exercise_ids(
