@@ -50,6 +50,10 @@ export function Rutinas() {
         </Steps>
 
         <Note>
+          Solo puede haber <strong>una rutina activa</strong> por cliente: al
+          activar otra, la anterior pasa a <Term>Archivado</Term>.
+        </Note>
+        <Note>
           La <strong>fecha de inicio</strong> es la que ancla el plan al
           calendario: sin ella, la ficha no puede saber qué día tocaba entrenar.
         </Note>
