@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import TrainingDay, TrainingDayExercise, TrainingPlan, TrainingWeek
 from app.models.training_plan import PlanStatus
+from app.repositories.plan_activation import archive_other_active_plans
 
 _DAY_LOADER = selectinload(TrainingDay.exercises).options(
     selectinload(TrainingDayExercise.exercise),
@@ -60,6 +61,7 @@ def get_by_id(db: Session, plan_id: uuid.UUID) -> TrainingPlan | None:
 
 def create(db: Session, plan: TrainingPlan) -> TrainingPlan:
     db.add(plan)
+    archive_other_active_plans(db, plan)
     db.commit()
     db.refresh(plan)
     return plan
@@ -70,6 +72,8 @@ def update_fields(
 ) -> TrainingPlan:
     for field, value in data.items():
         setattr(plan, field, value)
+    if "status" in data:
+        archive_other_active_plans(db, plan)
     db.commit()
     db.refresh(plan)
     return plan

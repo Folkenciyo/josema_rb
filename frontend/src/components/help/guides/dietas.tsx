@@ -36,7 +36,8 @@ export function Dietas() {
           </Step>
           <Step title="Título, fechas y estado">
             Igual que en las rutinas: en <Term>Borrador</Term> es tuya, en{" "}
-            <Term>Activo</Term> la ve el cliente.
+            <Term>Activo</Term> la ve el cliente. Solo puede haber una activa: al
+            activar otra, la anterior pasa a <Term>Archivado</Term>.
           </Step>
           <Step title="Fija los objetivos del día">
             <Term>Calorías</Term>, <Term>Proteína (g)</Term>,{" "}

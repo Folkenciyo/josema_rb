@@ -113,9 +113,10 @@ def test_only_active_plans_near_their_end_date_are_reported(
         status="active",
         end_date=TODAY - timedelta(days=2),
     )
+    other_client_id = _create_client(authenticated_client, "Cliente Con Tiempo")
     far_away = _add_plan(
         authenticated_client,
-        client_id,
+        other_client_id,
         "training",
         title="Queda Mucho",
         status="active",
