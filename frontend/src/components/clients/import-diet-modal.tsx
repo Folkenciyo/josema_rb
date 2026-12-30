@@ -31,7 +31,7 @@ interface ImportDietModalProps {
 }
 
 /**
- * A diet written in Word, read by the AI and shown before anything is saved:
+ * A diet written in a document, read by the AI and shown before anything is saved:
  * the trainer checks the foods, the amounts and the new ones, then creates it.
  */
 export function ImportDietModal({ clientId, onClose }: ImportDietModalProps) {
@@ -54,7 +54,7 @@ export function ImportDietModal({ clientId, onClose }: ImportDietModalProps) {
     <Modal title="Dieta desde un documento" onClose={onClose}>
       {draft === null ? (
         <DocumentFileStep
-          description="Sube la dieta en Word o en texto. La IA la lee y te enseña cómo quedaría antes de guardar nada: los alimentos y las comidas que no tengas se crearán al confirmar, y se pondrá el mismo menú los siete días."
+          description="Sube la dieta en Word, PDF o texto. La IA la lee y te enseña cómo quedaría antes de guardar nada: los alimentos y las comidas que no tengas se crearán al confirmar, y se pondrá el mismo menú los siete días."
           isReading={preview.isPending}
           error={preview.error}
           onRead={(file) => preview.mutate(file, { onSuccess: setDraft })}

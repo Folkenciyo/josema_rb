@@ -32,7 +32,7 @@ interface ImportRoutineModalProps {
 }
 
 /**
- * A routine written in Word, read by the AI and shown before anything is
+ * A routine written in a document, read by the AI and shown before anything is
  * saved: the trainer checks the matches and the gaps, then creates it.
  */
 export function ImportRoutineModal({
@@ -58,7 +58,7 @@ export function ImportRoutineModal({
     <Modal title="Rutina desde un documento" onClose={onClose}>
       {draft === null ? (
         <DocumentFileStep
-          description="Sube la rutina en Word o en texto. La IA la lee y te enseña cómo quedaría antes de guardar nada: los ejercicios que no tengas guardados se crearán al confirmar."
+          description="Sube la rutina en Word, PDF o texto. La IA la lee y te enseña cómo quedaría antes de guardar nada: los ejercicios que no tengas guardados se crearán al confirmar."
           isReading={preview.isPending}
           error={preview.error}
           onRead={(file) => preview.mutate(file, { onSuccess: setDraft })}

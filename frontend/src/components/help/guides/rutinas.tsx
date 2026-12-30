@@ -190,7 +190,7 @@ export function Rutinas() {
             cliente.
           </li>
           <li>
-            <strong>Pasar una rutina que tienes en Word</strong> — en la misma
+            <strong>Pasar una rutina que tienes en Word o PDF</strong> — en la misma
             cabecera, con <Btn variant="secondary">Desde documento</Btn>. La IA
             la lee y te enseña cada día con sus ejercicios emparejados con tu
             catálogo antes de guardar nada: cambia el que no sea, marca como
